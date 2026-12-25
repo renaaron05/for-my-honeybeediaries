@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A sky I made for you</title>
+<meta name="claude:search" content="An interactive love letter for a partner. Tap the stars to reveal reasons; together they draw a heart and open a Christmas letter. Night sky look with gold stars.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#1d1b45;--deep:#100f2b;--gold:#ffd58a;--rose:#ff8fa8;--text:#f7eefa;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:var(--deep)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--deep),var(--sky));color:var(--text);font:1.1rem/1.6 Newsreader,Georgia,serif;text-align:center;padding:24px 16px}
+main{max-width:460px;margin:auto}
+h1{font:600 2.6rem/1.1 Caveat,cursive;margin:0 0 8px}
+svg{width:100%;display:block;overflow:visible}
+.star{cursor:pointer;fill:#8d89b8;outline:none}
+.star text{font-size:34px}
+.star:focus-visible{stroke:var(--text);stroke-width:1}
+.star.lit{fill:var(--gold);filter:drop-shadow(0 0 8px var(--gold))}
+#heart{fill:none;stroke:var(--rose);stroke-width:2;stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 2.5s}
+.done #heart{stroke-dashoffset:0}
+#note{min-height:5em;font-size:1.25rem}
+button{font:500 1.1rem Newsreader,serif;background:var(--rose);color:#100f2b;border:0;border-radius:99px;padding:12px 24px;cursor:pointer}
+#letter{font:600 1.6rem/1.4 Caveat,cursive;white-space:pre-line;text-align:left;border-top:1px solid var(--rose);margin-top:24px;padding-top:16px}
+@media(prefers-reduced-motion:reduce){#heart{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<p>Tap every star.</p>
+<svg viewBox="0 0 320 300"><path id="heart"/><g id="stars"></g></svg>
+<p id="note" aria-live="polite"></p>
+<button id="open" hidden>Open my letter</button>
+<div id="letter" hidden></div>
+</main>
+<script>
+// ===== CHANGE THESE WORDS =====
+const HER_NAME = "Hannah";
+const REASONS = [
+  "Your smile makes a bad day feel smaller.",
+  "You listen to me without judgment.",
+  "I can be completely myself with you.",
+  "You care about people in quiet ways.",
+  "Your laugh brightens my day.",
+  "You make ordinary days feel special.",
+  "You believe in me when I don’t.",
+  "Every plan I imagine has you in it."
+];
+const LETTER = `Alam mo, I'm really happy kasi finally, we get to celebrate Christmas together. Our first Christmas together, and honestly, that's something I'll always be happy and thankful about. Hindi ko alam kung paano ko sisimulan lahat ng gusto kong sabihin, pero I just want you to know how special this Christmas is for me because I get to spend it with you.
+
+I'm really thankful na dumating ka sa buhay ko. Out of all the people I could have met, ikaw pa talaga, and I'm glad na ikaw yung nakilala ko. You make my ordinary days feel a little more special, kahit sa simpleng conversations lang natin or sa mga random things na ginagawa natin. Sometimes, you don't even have to do anything special for me to feel happy. Just knowing that you're there is already enough to make my day better.
+
+I know hindi naman palaging magiging smooth ang lahat sa atin. There will be times na magkakaroon tayo ng misunderstandings, times na hindi natin agad maiintindihan ang isa't isa, and maybe there will be days na hindi natin alam kung paano haharapin yung situation. But I hope we never get tired of understanding each other. I hope we always find a way to communicate and fix things instead of letting small problems turn into bigger ones. I don't want us to be perfect. I just want us to keep choosing each other, even on days when things aren't easy.
+
+I also want to thank you for everything, even for the things you probably think are just small. Thank you for your time, your patience, your efforts, and for making me feel that I'm someone worth spending your time with. I appreciate you more than I can explain, Hannah. And if there are times na hindi ko nasasabi or naipapakita nang maayos kung gaano kita naa-appreciate, I hope you never think that I don't notice the things you do. I do, and I'm thankful for every single one of them.
+
+I know I still have a lot to learn when it comes to loving someone. There are times na baka hindi ko rin alam kung paano i-handle yung certain situations, or hindi ko agad maibigay yung assurance na kailangan mo. But please know that I'm trying. I want to become someone who makes you feel secure, someone you can be comfortable with, and someone you won't have to be afraid to tell anything to. I want you to feel that you can be yourself around me without worrying about being judged. You don't have to pretend that you're okay all the time, and you don't have to figure everything out on your own.
+
+For this Christmas, I don't really wish for anything big. I'm just happy that I have you to share this moment with. And hopefully, this won't be the only Christmas we'll spend together. I look forward to more Christmases, birthdays, random dates, celebrations, and even ordinary days with you. I want us to have more memories that we can look back on someday and say, "Naalala mo noong....?" I want to experience more things with you, grow with you, and see where life takes us.
+
+I hope you also enjoy this Christmas and never forget how much you deserve to be happy. I pray that God continues to guide you, protect you, and bless you with everything your heart has been praying for. I hope you achieve the things you want in life, and I hope I get to be there to witness those achievements and celebrate them with you.
+
+And Hannah, thank you for being you. Thank you for allowing me to be part of your life and for giving me the chance to create memories with you. I may not always have the perfect words, but I hope my actions will always remind you that I genuinely care about you.
+
+Merry Christmas ulit, Hannah! Our first Christmas together, and definitely one of the moments I'll always treasure. I hope this is just the beginning of many more Christmases and memories together. I'm really happy that I get to spend this special day with you.
+
+I love you, Hon. More memories, more experiences, and more Christmases with you.`;
+// ==============================
+
+const P = [[160,85],[235,40],[295,100],[245,190],[160,265],[75,190],[25,100],[85,40]];
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const lit = new Set();
+$("title").textContent = "A sky I made for you, " + HER_NAME;
+$("heart").setAttribute("d", "M" + P.map(p => p.join(" ")).join(" L") + " Z");
+P.forEach(([x,y], i) => {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "star");
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("role", "button");
+  g.setAttribute("aria-label", "Star " + (i+1));
+  g.innerHTML = `<circle cx="${x}" cy="${y}" r="22" fill="transparent" stroke="none"/><text x="${x}" y="${y+12}" text-anchor="middle">★</text>`;
+  const light = () => {
+    lit.add(i);
+    g.classList.add("lit");
+    $("note").textContent = REASONS[i];
+    if (lit.size === P.length) {
+      document.body.classList.add("done");
+      $("open").hidden = !$("letter").hidden;
+    }
+  };
+  g.onclick = light;
+  g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); light(); } };
+  $("stars").appendChild(g);
+});
+$("open").onclick = () => {
+  $("letter").textContent = LETTER;
+  $("letter").hidden = false;
+  $("open").hidden = true;
+  $("letter").scrollIntoView({behavior:"smooth"});
+};
+</script>
+</body>
+</html>
